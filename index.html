@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaduan Siswa - SMAN 1 Dramaga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.5s ease;
+        }
+        .notification, .welcome-overlay {
+            transition: opacity 0.5s, transform 0.5s, visibility 0.5s;
+        }
+        .login-background {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1577063142275-2f474b438283?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .login-animation { animation: fadeIn 0.5s ease-out forwards; }
+        .login-animation > * { opacity: 0; animation: fadeInUp 0.6s ease-out forwards; }
+        .login-animation img { animation-delay: 0s; } .login-animation h1 { animation-delay: 0.1s; } .login-animation p { animation-delay: 0.2s; } .login-animation form { animation-delay: 0.3s; } .login-animation .text-xs { animation-delay: 0.4s; }
+
+        @keyframes welcomeText {
+            0% { opacity: 0; transform: translateY(30px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .welcome-animation h1 {
+            animation: welcomeText 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        .dynamic-header, .dynamic-title-color {
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        .complaint-card {
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .complaint-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Welcome Overlay -->
+    <div id="welcomeOverlay" class="welcome-overlay hidden fixed inset-0 bg-black/50 backdrop-blur-md z-50 flex items-center justify-center">
+        <div class="text-center text-white welcome-animation">
+            <h1 class="text-4xl md:text-6xl font-bold opacity-0">Selamat Datang</h1>
+            <p class="text-lg md:text-2xl mt-4 opacity-0" style="animation: fadeInUp 0.7s ease-out 0.5s forwards;">di Portal Pengaduan Siswa</p>
+        </div>
+    </div>
+
+    <div id="app" class="max-w-4xl mx-auto p-4 md:p-6">
+
+        <!-- Halaman Login -->
+        <div id="loginPage" class="p-8 rounded-xl max-w-md mx-auto mt-10">
+            <div class="bg-white/90 backdrop-blur-sm p-8 rounded-xl shadow-2xl login-animation">
+                <img src="https://sman1dramaga.sch.id/wp-content/uploads/2022/02/logo-sman-1-dramaga.png" alt="Logo SMAN 1 Dramaga" class="w-24 h-24 mx-auto mb-4" onerror="this.style.display='none'">
+                <h1 class="text-3xl font-bold text-center text-blue-600 mb-2">Portal Pengaduan Siswa</h1>
+                <p class="text-center text-gray-500 mb-8">SMAN 1 Dramaga</p>
+                <form id="loginForm">
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Masuk sebagai:</label>
+                        <div class="flex justify-around items-center bg-gray-100 p-1 rounded-lg">
+                            <label class="w-full text-center"><input type="radio" name="role" value="siswa" class="sr-only peer" checked><div class="cursor-pointer py-2 px-4 rounded-md text-gray-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:shadow-md transition-all duration-300">Siswa</div></label>
+                            <label class="w-full text-center"><input type="radio" name="role" value="admin" class="sr-only peer"><div class="cursor-pointer py-2 px-4 rounded-md text-gray-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:shadow-md transition-all duration-300">Admin</div></label>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-2">NIS / Username</label>
+                        <input type="text" id="username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Masukkan NIS atau 'admin'" required>
+                    </div>
+                    <div id="loginClassContainer" class="mb-4">
+                        <label for="loginClass" class="block text-sm font-medium text-gray-700 mb-2">Kelas</label>
+                        <select id="loginClass" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"><option value="">Pilih Kelas</option></select>
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Password apapun" required>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300">Login</button>
+                </form>
+                <p class="text-xs text-center text-gray-400 mt-4">Demo: Pilih peran, gunakan 'admin' untuk admin, atau username lain untuk siswa.</p>
+            </div>
+        </div>
+
+        <!-- Dashboard Siswa -->
+        <div id="studentDashboard" class="hidden">
+            <header class="dynamic-header flex justify-between items-center bg-white p-4 rounded-xl shadow-md mb-6">
+                <div class="flex items-center space-x-4">
+                    <img src="https://sman1dramaga.sch.id/wp-content/uploads/2022/02/logo-sman-1-dramaga.png" alt="Logo SMAN 1 Dramaga" class="w-10 h-10" onerror="this.style.display='none'">
+                    <div class="w-12 h-12 bg-blue-200 rounded-full flex items-center justify-center text-blue-600 font-bold text-xl"><span id="studentInitial">S</span></div>
+                    <div><h1 class="dynamic-title-color text-2xl font-bold text-blue-600">Dashboard Siswa</h1><p class="text-gray-600">Selamat datang, <span id="studentName" class="font-semibold"></span>!</p></div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button id="settingsBtnStudent" class="text-gray-500 hover:text-blue-600" title="Ganti Background"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg></button>
+                    <button id="logoutBtnStudent" class="bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-600 transition duration-300">Logout</button>
+                </div>
+            </header>
+            <main><div class="flex justify-end mb-4"><button id="newComplaintBtn" class="bg-green-500 text-white py-2 px-5 rounded-lg hover:bg-green-600 transition duration-300 font-semibold">Buat Laporan Baru</button></div><div class="dynamic-header bg-white p-6 rounded-xl shadow-md"><h2 class="text-xl font-semibold mb-4 border-b pb-2">Riwayat Pengaduan Anda</h2><div id="studentComplaintsList" class="space-y-4"></div></div></main>
+        </div>
+
+        <!-- Dashboard Admin -->
+        <div id="adminDashboard" class="hidden">
+             <header class="dynamic-header flex justify-between items-center bg-white p-4 rounded-xl shadow-md mb-6">
+                 <div class="flex items-center space-x-4">
+                    <img src="https://sman1dramaga.sch.id/wp-content/uploads/2022/02/logo-sman-1-dramaga.png" alt="Logo SMAN 1 Dramaga" class="w-10 h-10" onerror="this.style.display='none'">
+                    <div class="w-12 h-12 bg-blue-200 rounded-full flex items-center justify-center text-blue-600 font-bold text-xl"><span>A</span></div>
+                    <div><h1 class="dynamic-title-color text-2xl font-bold text-blue-600">Dashboard Admin</h1><p class="text-gray-600">Selamat datang, Admin!</p></div>
+                 </div>
+                <div class="flex items-center space-x-3">
+                     <button id="settingsBtnAdmin" class="text-gray-500 hover:text-blue-600" title="Ganti Background"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg></button>
+                    <button id="logoutBtnAdmin" class="bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-600 transition duration-300">Logout</button>
+                </div>
+            </header>
+            <main>
+                <div class="dynamic-header bg-white p-6 rounded-xl shadow-md mb-6">
+                    <h2 class="text-xl font-semibold mb-4 border-b pb-2">Pengaduan Perlu Tindakan</h2>
+                    <div id="adminInProgressList" class="space-y-4"></div>
+                </div>
+                <div class="dynamic-header bg-white p-6 rounded-xl shadow-md">
+                    <h2 class="text-xl font-semibold mb-4 border-b pb-2">Pengaduan Selesai</h2>
+                    <div id="adminCompletedList" class="space-y-4"></div>
+                </div>
+            </main>
+        </div>
+        
+        <!-- Form Pengaduan -->
+        <div id="complaintFormPage" class="hidden">
+             <header class="dynamic-header flex justify-between items-center bg-white p-4 rounded-xl shadow-md mb-6"><h1 class="dynamic-title-color text-2xl font-bold text-blue-600">Formulir Pengaduan</h1><button id="backToStudentDashboard" class="bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600 transition duration-300">Kembali</button></header>
+            <div class="dynamic-header bg-white p-8 rounded-xl shadow-lg">
+                <form id="complaintForm">
+                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                        <div><label for="fullName" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label><input type="text" id="fullName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Masukkan nama lengkap Anda" required></div>
+                        <div><label for="studentClass" class="block text-sm font-medium text-gray-700 mb-2">Kelas</label><select id="studentClass" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required><option value="">Pilih Kelas Anda</option></select></div>
+                    </div>
+                    <div class="mb-4"><label for="complaintTitle" class="block text-sm font-medium text-gray-700 mb-2">Judul Laporan</label><input type="text" id="complaintTitle" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Contoh: Keran air di toilet lantai 2 rusak" required></div>
+                    <div class="mb-4"><label for="complaintBody" class="block text-sm font-medium text-gray-700 mb-2">Isi Laporan</label><textarea id="complaintBody" rows="6" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Jelaskan detail masalah yang Anda temukan..." required></textarea></div>
+                    <div class="mb-6"><label class="flex items-center"><input type="checkbox" id="isAnonymous" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"><span class="ml-2 text-sm text-gray-600">Kirim sebagai Anonim (identitas Anda tidak akan ditampilkan)</span></label></div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300">Kirim Laporan</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- HALAMAN DETAIL & CHAT PENGADUAN -->
+        <div id="complaintDetailPage" class="hidden">
+            <header class="dynamic-header flex justify-between items-center bg-white p-4 rounded-xl shadow-md mb-6">
+                <h1 id="detailTitle" class="dynamic-title-color text-2xl font-bold text-blue-600 truncate">Detail Laporan</h1>
+                <div class="flex items-center space-x-2">
+                    <button id="markAsCompleteBtn" class="hidden bg-green-500 text-white py-2 px-4 rounded-lg hover:bg-green-600 transition duration-300">Tandai Selesai</button>
+                    <button id="backToDashboard" class="bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600 transition duration-300">Kembali</button>
+                </div>
+            </header>
+            <main class="dynamic-header bg-white p-6 rounded-xl shadow-md">
+                <div class="border-b pb-4 mb-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <h2 id="detailSubTitle" class="text-xl font-semibold">Judul Laporan</h2>
+                        <div id="detailStatusBadge"></div>
+                    </div>
+                    <p class="text-sm text-gray-500">Pelapor: <span id="detailReporter" class="font-medium"></span> | Tanggal: <span id="detailDate"></span></p>
+                    <p id="detailBody" class="mt-2"></p>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-3">Diskusi Laporan</h3>
+                    <div id="messagesContainer" class="h-64 overflow-y-auto bg-gray-50 p-3 rounded-lg space-y-4 mb-4 border"></div>
+                    <form id="messageForm">
+                        <div class="flex items-center">
+                            <input type="text" id="messageInput" placeholder="Tulis balasan..." class="w-full px-4 py-2 border border-gray-300 rounded-l-lg focus:ring-blue-500 focus:border-blue-500" required>
+                            <button type="submit" class="bg-blue-600 text-white py-2 px-4 rounded-r-lg hover:bg-blue-700 transition duration-300">Kirim</button>
+                        </div>
+                    </form>
+                    <div id="closedMessage" class="hidden text-center text-gray-500 mt-4 p-4 bg-gray-100 rounded-lg">Laporan ini telah ditutup.</div>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Panel Ganti Background -->
+    <div id="backgroundChanger" class="hidden fixed bottom-5 left-5 bg-white/80 backdrop-blur-sm p-4 rounded-lg shadow-2xl border">
+        <p class="text-sm font-medium mb-3 text-center">Pilih Tema Warna</p>
+        <div class="grid grid-cols-5 gap-2">
+            <button data-color="#f3f4f6" data-header="#ffffff" data-title-color="#2563eb" class="h-8 w-8 rounded-full bg-gray-100 border-2 border-gray-300" title="Default"></button>
+            <button data-color="#e0f2fe" data-header="#bae6fd" data-title-color="#0284c7" class="h-8 w-8 rounded-full bg-sky-100 border-2 border-sky-300" title="Biru Langit"></button>
+            <button data-color="#dcfce7" data-header="#bbf7d0" data-title-color="#16a34a" class="h-8 w-8 rounded-full bg-green-100 border-2 border-green-300" title="Hijau Mint"></button>
+            <button data-color="#fef9c3" data-header="#fef08a" data-title-color="#ca8a04" class="h-8 w-8 rounded-full bg-yellow-100 border-2 border-yellow-300" title="Kuning Pucat"></button>
+            <button data-color="#ede9fe" data-header="#ddd6fe" data-title-color="#7c3aed" class="h-8 w-8 rounded-full bg-violet-100 border-2 border-violet-300" title="Lavender"></button>
+            <button data-color="#fce7f3" data-header="#fbcfe8" data-title-color="#db2777" class="h-8 w-8 rounded-full bg-pink-100 border-2 border-pink-300" title="Merah Muda"></button>
+            <button data-color="#fee2e2" data-header="#fecaca" data-title-color="#dc2626" class="h-8 w-8 rounded-full bg-red-100 border-2 border-red-300" title="Pastel Merah"></button>
+            <button data-color="#ffedd5" data-header="#fed7aa" data-title-color="#f97316" class="h-8 w-8 rounded-full bg-orange-100 border-2 border-orange-300" title="Oren"></button>
+            <button data-color="#dbeafe" data-header="#bfdbfe" data-title-color="#3b82f6" class="h-8 w-8 rounded-full bg-blue-100 border-2 border-blue-300" title="Biru Muda"></button>
+            <button data-color="#e0e7ff" data-header="#c7d2fe" data-title-color="#4f46e5" class="h-8 w-8 rounded-full bg-indigo-100 border-2 border-indigo-300" title="Indigo"></button>
+            <button data-color="#d1fae5" data-header="#a7f3d0" data-title-color="#059669" class="h-8 w-8 rounded-full bg-emerald-100 border-2 border-emerald-300" title="Zamrud"></button>
+            <button data-color="#f0fdfa" data-header="#ccfbf1" data-title-color="#0d9488" class="h-8 w-8 rounded-full bg-teal-50 border-2 border-teal-200" title="Teal"></button>
+            <button data-color="#f5f5f4" data-header="#e7e5e4" data-title-color="#78716c" class="h-8 w-8 rounded-full bg-stone-100 border-2 border-stone-300" title="Batu"></button>
+            <button data-color="#fef2f2" data-header="#fee2e2" data-title-color="#ef4444" class="h-8 w-8 rounded-full bg-rose-50 border-2 border-rose-200" title="Mawar"></button>
+            <button data-color="#2d3748" data-header="#4a5568" data-title-color="#cbd5e1" class="h-8 w-8 rounded-full bg-gray-800 border-2 border-gray-500" title="Mode Gelap"></button>
+        </div>
+    </div>
+
+    <!-- Notifikasi -->
+    <div id="notification" class="notification fixed bottom-5 right-5 bg-green-500 text-white py-3 px-6 rounded-lg shadow-xl opacity-0 transform translate-y-10"><p id="notificationMessage"></p></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const pages = {
+                login: document.getElementById('loginPage'), student: document.getElementById('studentDashboard'),
+                admin: document.getElementById('adminDashboard'), form: document.getElementById('complaintFormPage'),
+                detail: document.getElementById('complaintDetailPage'),
+            };
+            const backgroundChanger = document.getElementById('backgroundChanger');
+            const body = document.body;
+            const welcomeOverlay = document.getElementById('welcomeOverlay');
+            const loginClassContainer = document.getElementById('loginClassContainer');
+            const loginForm = document.getElementById('loginForm');
+            const complaintForm = document.getElementById('complaintForm');
+            const messageForm = document.getElementById('messageForm');
+            const settingsBtnStudent = document.getElementById('settingsBtnStudent');
+            const settingsBtnAdmin = document.getElementById('settingsBtnAdmin');
+            const backToDashboardBtn = document.getElementById('backToDashboard');
+            const markAsCompleteBtn = document.getElementById('markAsCompleteBtn');
+            const studentName = document.getElementById('studentName');
+            const studentInitial = document.getElementById('studentInitial');
+            const studentComplaintsList = document.getElementById('studentComplaintsList');
+            const adminInProgressList = document.getElementById('adminInProgressList');
+            const adminCompletedList = document.getElementById('adminCompletedList');
+            const notification = document.getElementById('notification');
+            const notificationMessage = document.getElementById('notificationMessage');
+            const studentClassDropdown = document.getElementById('studentClass');
+            const loginClassDropdown = document.getElementById('loginClass');
+            const detailTitle = document.getElementById('detailTitle');
+            const detailSubTitle = document.getElementById('detailSubTitle');
+            const detailStatusBadge = document.getElementById('detailStatusBadge');
+            const detailReporter = document.getElementById('detailReporter');
+            const detailDate = document.getElementById('detailDate');
+            const detailBody = document.getElementById('detailBody');
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageInput = document.getElementById('messageInput');
+            const closedMessage = document.getElementById('closedMessage');
+
+            let currentUser = null;
+            let currentViewedComplaintId = null;
+            let complaints = [
+                { id: 1, student: 'siswa123', fullName: 'Budi Darmawan', studentClass: 'XI-B', title: 'Proyektor Kelas XI-B Mati', body: 'Proyektor di kelas XI-B tidak bisa menyala sejak kemarin.', status: 'Selesai', isAnonymous: false, date: '2025-08-27', messages: [{sender: 'siswa', text: 'Tolong segera diperbaiki ya, Pak/Bu.', timestamp: '10:00'}, {sender: 'admin', text: 'Baik, teknisi sudah meluncur.', timestamp: '10:15'}, {sender: 'admin', text: 'Sudah selesai diperbaiki.', timestamp: '14:30'}] },
+                { id: 2, student: 'siswa456', fullName: 'Cindy Aulia', studentClass: 'XII-F', title: 'AC di Perpustakaan Panas', body: 'AC di ruang baca perpustakaan sepertinya tidak berfungsi, udaranya panas.', status: 'Diproses', isAnonymous: false, date: '2025-08-28', messages: [{sender: 'siswa', text: 'AC nya mati total, belajar jadi tidak nyaman.', timestamp: '08:00'}, {sender: 'admin', text: 'Terima kasih laporannya, sedang kami tindak lanjuti.', timestamp: '08:30'}] },
+                { id: 3, student: 'siswa123', fullName: 'Budi Darmawan', studentClass: 'XI-B', title: 'Sampah di Belakang Kantin', body: 'Tumpukan sampah di belakang kantin belum diangkut dan menimbulkan bau.', status: 'Diproses', isAnonymous: true, date: '2025-08-28', messages: [] },
+            ];
+
+            function populateClassDropdowns() {
+                [studentClassDropdown, loginClassDropdown].forEach(dropdown => {
+                    if (dropdown.options.length <= 1) {
+                        const grades = ['X', 'XI', 'XII']; const classes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+                        grades.forEach(grade => { classes.forEach(cls => { const option = document.createElement('option'); const className = `${grade}-${cls}`; option.value = className; option.textContent = className; dropdown.appendChild(option.cloneNode(true)); }); });
+                    }
+                });
+            }
+            function applyTheme(bgColor, headerColor, titleColor, save = true) {
+                if (bgColor) body.style.backgroundColor = bgColor;
+                document.querySelectorAll('.dynamic-header').forEach(el => { if (headerColor) el.style.backgroundColor = headerColor; });
+                document.querySelectorAll('.dynamic-title-color').forEach(el => { if (titleColor) el.style.color = titleColor; });
+                if (bgColor === '#2d3748') { body.classList.add('text-gray-200'); body.classList.remove('text-gray-800'); } else { body.classList.add('text-gray-800'); body.classList.remove('text-gray-200'); }
+                if (save) { localStorage.setItem('theme', JSON.stringify({ bg: bgColor, header: headerColor, title: titleColor })); }
+            }
+            function loadThemePreference() {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme) { const { bg, header, title } = JSON.parse(savedTheme); applyTheme(bg, header, title, false); }
+                else { applyTheme('#f3f4f6', '#ffffff', '#2563eb', false); }
+            }
+            function toggleSettingsPanel() { backgroundChanger.classList.toggle('hidden'); }
+            function showNotification(message, isSuccess = true) {
+                notificationMessage.textContent = message;
+                notification.className = `notification fixed bottom-5 right-5 text-white py-3 px-6 rounded-lg shadow-xl opacity-0 transform translate-y-10 ${isSuccess ? 'bg-green-500' : 'bg-red-500'}`;
+                setTimeout(() => { notification.classList.remove('opacity-0', 'translate-y-10'); }, 10);
+                setTimeout(() => { notification.classList.add('opacity-0', 'translate-y-10'); }, 3000);
+            }
+            function playWelcomeAnimation(callback) {
+                welcomeOverlay.classList.remove('hidden');
+                setTimeout(() => {
+                    welcomeOverlay.classList.add('opacity-100');
+                    setTimeout(() => {
+                        welcomeOverlay.classList.remove('opacity-100');
+                        welcomeOverlay.classList.add('hidden');
+                        if (callback) callback();
+                    }, 2500);
+                }, 10);
+            }
+            function showPage(pageId) {
+                Object.values(pages).forEach(page => page.classList.add('hidden'));
+                pages[pageId].classList.remove('hidden');
+                if (pageId === 'login') {
+                    body.classList.add('login-background');
+                    document.querySelectorAll('.dynamic-header, .dynamic-title-color').forEach(el => el.style.backgroundColor = el.style.color = '');
+                    body.style.backgroundColor = '';
+                } else {
+                    body.classList.remove('login-background');
+                    loadThemePreference();
+                }
+            }
+
+            function getStatusBadge(status) {
+                const icons = {
+                    'Diproses': `<svg class="w-4 h-4 mr-1.5 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`,
+                    'Selesai': `<svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+                };
+                const colors = { 'Diproses': 'bg-yellow-100 text-yellow-800', 'Selesai': 'bg-green-100 text-green-800' };
+                return `<span class="inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-full ${colors[status] || 'bg-gray-100 text-gray-800'}">${icons[status] || ''}${status}</span>`;
+            }
+
+            function renderStudentComplaints() {
+                const userComplaints = complaints.filter(c => c.student === currentUser.username);
+                studentComplaintsList.innerHTML = userComplaints.length === 0 ? '<p class="text-gray-500 text-center">Anda belum memiliki pengaduan.</p>' : [...userComplaints].reverse().map(c => `<div class="complaint-card border border-gray-200 p-4 rounded-lg" data-id="${c.id}"><div class="flex justify-between items-start"><div><h3 class="font-semibold text-lg">${c.title} ${c.isAnonymous ? '<span class="text-sm font-normal text-gray-500">(Anonim)</span>' : ''}</h3><p class="text-sm text-gray-500 mb-2">Dikirim pada: ${c.date}</p></div>${getStatusBadge(c.status)}</div></div>`).join('');
+            }
+            
+            function renderAdminComplaints() {
+                const inProgressComplaints = complaints.filter(c => c.status !== 'Selesai');
+                const completedComplaints = complaints.filter(c => c.status === 'Selesai');
+                const renderCard = (c) => `<div class="complaint-card border border-gray-200 p-4 rounded-lg" data-id="${c.id}"><div class="flex justify-between items-start mb-2"><h3 class="font-semibold text-lg">${c.title}</h3>${getStatusBadge(c.status)}</div><p class="text-sm text-gray-500">Pelapor: <span class="font-medium">${c.isAnonymous ? 'Anonim' : `${c.fullName} (${c.studentClass})`}</span></p></div>`;
+
+                adminInProgressList.innerHTML = inProgressComplaints.length === 0 ? '<p class="text-gray-500 text-center">Tidak ada pengaduan yang perlu ditindaklanjuti.</p>' : [...inProgressComplaints].reverse().map(renderCard).join('');
+                adminCompletedList.innerHTML = completedComplaints.length === 0 ? '<p class="text-gray-500 text-center">Belum ada pengaduan yang selesai ditangani.</p>' : [...completedComplaints].reverse().map(renderCard).join('');
+            }
+
+            function renderMessages(messages) {
+                messagesContainer.innerHTML = messages.map(msg => {
+                    const isAdmin = msg.sender === 'admin';
+                    return `<div class="flex ${isAdmin ? 'justify-end' : 'justify-start'}"><div class="max-w-xs md:max-w-md px-4 py-2 rounded-xl ${isAdmin ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800'}"><p class="text-sm">${msg.text}</p><p class="text-xs ${isAdmin ? 'text-blue-200' : 'text-gray-500'} text-right mt-1">${msg.timestamp}</p></div></div>`;
+                }).join('');
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            function showComplaintDetail(complaintId) {
+                currentViewedComplaintId = complaintId;
+                const complaint = complaints.find(c => c.id === complaintId);
+                if (!complaint) return;
+
+                detailTitle.textContent = `Laporan #${complaint.id}`;
+                detailSubTitle.textContent = complaint.title;
+                detailReporter.textContent = complaint.isAnonymous && currentUser.role === 'admin' ? 'Anonim' : `${complaint.fullName} (${complaint.studentClass})`;
+                detailDate.textContent = complaint.date;
+                detailBody.textContent = complaint.body;
+                detailStatusBadge.innerHTML = getStatusBadge(complaint.status);
+                
+                renderMessages(complaint.messages);
+                
+                const isSelesai = complaint.status === 'Selesai';
+                messageForm.classList.toggle('hidden', isSelesai);
+                closedMessage.classList.toggle('hidden', !isSelesai);
+
+                if (currentUser.role === 'admin' && complaint.status !== 'Selesai') {
+                    markAsCompleteBtn.classList.remove('hidden');
+                } else {
+                    markAsCompleteBtn.classList.add('hidden');
+                }
+
+                showPage('detail');
+            }
+
+            function handleComplaintCardClick(e) {
+                const card = e.target.closest('.complaint-card');
+                if (card) { showComplaintDetail(parseInt(card.dataset.id)); }
+            }
+
+            function logout() { currentUser = null; loginForm.reset(); showPage('login'); showNotification('Anda berhasil logout.'); }
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const role = document.querySelector('input[name="role"]:checked').value;
+                if (role === 'siswa' && !loginClassDropdown.value) return showNotification('Harap pilih kelas Anda.', false);
+                playWelcomeAnimation(() => {
+                    if (role === 'admin' && username.toLowerCase() === 'admin') {
+                        currentUser = { role: 'admin', username: 'Admin' };
+                        renderAdminComplaints(); showPage('admin');
+                    } else if (role === 'siswa') {
+                        currentUser = { role: 'siswa', username: username };
+                        studentName.textContent = username; studentInitial.textContent = username.charAt(0).toUpperCase();
+                        renderStudentComplaints(); showPage('student');
+                    } else { showNotification('Username atau peran tidak valid.', false); }
+                });
+            });
+            
+            document.querySelectorAll('input[name="role"]').forEach(radio => radio.addEventListener('change', (e) => loginClassContainer.style.display = e.target.value === 'siswa' ? 'block' : 'none'));
+            [document.getElementById('logoutBtnStudent'), document.getElementById('logoutBtnAdmin')].forEach(btn => btn.addEventListener('click', logout));
+            [settingsBtnStudent, settingsBtnAdmin].forEach(btn => btn.addEventListener('click', toggleSettingsPanel));
+            document.getElementById('newComplaintBtn').addEventListener('click', () => showPage('form'));
+            document.getElementById('backToStudentDashboard').addEventListener('click', () => { renderStudentComplaints(); showPage('student'); });
+
+            backToDashboardBtn.addEventListener('click', () => {
+                currentViewedComplaintId = null;
+                if (currentUser.role === 'admin') { renderAdminComplaints(); showPage('admin'); }
+                else { renderStudentComplaints(); showPage('student'); }
+            });
+
+            complaintForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newComplaint = {
+                    id: complaints.length > 0 ? Math.max(...complaints.map(c => c.id)) + 1 : 1, student: currentUser.username, fullName: document.getElementById('fullName').value,
+                    studentClass: document.getElementById('studentClass').value, title: document.getElementById('complaintTitle').value, body: document.getElementById('complaintBody').value,
+                    status: 'Diproses', isAnonymous: document.getElementById('isAnonymous').checked, date: new Date().toISOString().split('T')[0], messages: []
+                };
+                complaints.push(newComplaint); complaintForm.reset(); renderStudentComplaints(); showPage('student'); showNotification('Laporan berhasil dikirim dan sedang diproses!');
+            });
+
+            backgroundChanger.addEventListener('click', (e) => { const button = e.target.closest('button'); if (button && button.dataset.color) { applyTheme(button.dataset.color, button.dataset.header, button.dataset.titleColor); } });
+            [studentComplaintsList, adminInProgressList, adminCompletedList].forEach(list => list.addEventListener('click', handleComplaintCardClick));
+
+            messageForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = messageInput.value.trim();
+                if (!text || !currentViewedComplaintId) return;
+                const complaint = complaints.find(c => c.id === currentViewedComplaintId);
+                if (complaint) {
+                    complaint.messages.push({ sender: currentUser.role, text: text, timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+                    messageInput.value = ''; renderMessages(complaint.messages);
+                }
+            });
+
+            markAsCompleteBtn.addEventListener('click', () => {
+                if (!currentViewedComplaintId || currentUser.role !== 'admin') return;
+                const complaint = complaints.find(c => c.id === currentViewedComplaintId);
+                if (complaint && complaint.status !== 'Selesai') {
+                    complaint.status = 'Selesai';
+                    complaint.messages.push({ sender: 'admin', text: 'Laporan ini telah ditandai sebagai Selesai oleh admin.', timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+                    showNotification(`Laporan #${complaint.id} ditandai sebagai Selesai.`);
+                    currentViewedComplaintId = null;
+                    renderAdminComplaints();
+                    showPage('admin');
+                }
+            });
+            
+            populateClassDropdowns();
+            showPage('login');
+        });
+    </script>
+</body>
+</html>
+
